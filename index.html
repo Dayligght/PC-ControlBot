@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Rotating Crystal - Saphir</title>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+        }
+
+        * {
+          transition: all 0.3s ease;
+        }
+
+        a {
+          text-decoration: none;
+          color: inherit;
+        }
+
+        img {
+          max-width: 100%;
+          height: auto;
+        }
+
+        ul,
+        ol {
+          list-style: none;
+          padding: 0;
+          margin: 0;
+        }
+
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+          margin: 0;
+        }
+
+        p {
+          color: #000;
+        }
+
+        input,
+        button,
+        select,
+        textarea {
+          font-family: inherit;
+          font-size: inherit;
+          border: none;
+          outline: none;
+          background: none;
+        }
+
+        button {
+          cursor: pointer;
+          background: transparent;
+        }
+
+        .text-with-outline {
+          text-shadow:
+            1px 1px 0px rgba(0, 0, 255, 1),
+            2px 2px 0px rgba(0, 0, 255, 0.8),
+            3px 3px 0px rgba(0, 0, 255, 0.6),
+            -3px -3px 0px rgba(0, 255, 255, 0.6);
+        }
+
+        .saphir_text {
+          margin-top: 0;
+        }
+
+        .gradient-text {
+          background: linear-gradient(45deg, #10216E, #1E3ECD);
+          background-clip: text;
+          color: transparent;
+        }
+
+        /* Поддержка высокого DPI */
+        @media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+          .saphir_img {
+            image-rendering: -webkit-optimize-contrast;
+            image-rendering: crisp-edges;
+          }
+        }
+
+        body {
+          background-color: #000;
+          font-family: "Baloo Tammudu 2", system-ui;
+          font-size: 24px;
+          color: #fff;
+          overflow-x: hidden;
+        }
+
+        .container {
+          width: 100%;
+          margin: 0 auto;
+          padding: 0 10vw;
+          text-align: center;
+          max-width: 1200px;
+        }
+
+        /* 3D Crystal Container */
+        .crystal-container {
+          margin: 5vw auto 0 auto;
+          width: 20vw;
+          height: 20vw;
+          display: block;
+          position: relative;
+          perspective: 1000px;
+        }
+
+        #crystal-canvas {
+          width: 100%;
+          height: 100%;
+          display: block;
+          filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.6)) 
+                  drop-shadow(0 0 40px rgba(0, 255, 255, 0.3));
+          animation: glow 2s ease-in-out alternate infinite;
+        }
+
+        .saphit_title {
+          margin-bottom: 6vw;
+        }
+
+        .title {
+          font-size: 10vw;
+          line-height: 1.2;
+          margin-bottom: 6vw;
+        }
+
+        .saphir_text {
+          font-size: 3vw;
+          font-weight: bold;
+          margin-top: -10vw;
+          color: #fff;
+          margin-bottom: 4vw;
+        }
+
+        .social-buttons {
+          display: flex;
+          justify-content: center;
+          gap: 20px;
+          padding: 20px;
+          margin-bottom: 3vw;
+        }
+
+        .social-btn {
+          display: inline-flex;
+          justify-content: center;
+          align-items: center;
+          width: 60px;
+          height: 60px;
+          border-radius: 50%;
+          background-color: #fff;
+          border: 2px solid #1E90FF;
+          transition: all 0.3s ease;
+          margin-top: -3vw;
+          -webkit-tap-highlight-color: transparent;
+          touch-action: manipulation;
+        }
+
+        .social-btn:hover {
+          background-color: #1E90FF;
+          border-color: #00BFFF;
+        }
+
+        .social-btn:active {
+          background-color: #00BFFF;
+          border-color: #1E90FF;
+        }
+
+        .social-icon {
+          width: 24px;
+          height: 24px;
+          fill: #1E90FF;
+          transition: fill 0.3s ease;
+        }
+
+        .social-btn:hover .social-icon {
+          fill: #fff;
+        }
+
+        .social-btn:active .social-icon {
+          fill: #fff;
+        }
+
+        /* Scroll */
+        .scrolling-text {
+          width: 100%;
+          overflow: hidden;
+          padding: 10px 0;
+          position: relative;
+        }
+
+        .scrolling-text p {
+          display: inline-block;
+          white-space: nowrap;
+          font-size: 6vw;
+          font-weight: bold;
+          color: #fff;
+          animation: scroll-left 65s linear infinite;
+          margin-left: 100%;
+          line-height: 1.1;
+        }
+
+        @keyframes scroll-left {
+          0% {
+            transform: translateX(0);
+          }
+          100% {
+            transform: translateX(-100%);
+          }
+        }
+
+        /* Анимация свечения */
+        @keyframes glow {
+          from {
+            filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.6)) 
+                    drop-shadow(0 0 40px rgba(0, 255, 255, 0.3));
+          }
+          to {
+            filter: drop-shadow(0 0 30px rgba(0, 255, 255, 0.8)) 
+                    drop-shadow(0 0 60px rgba(0, 255, 255, 0.5))
+                    drop-shadow(0 0 80px rgba(0, 255, 255, 0.2));
+          }
+        }
+
+        /* Buy Block */
+        .buy_block {
+          background-color: #fff;
+          border: 0.3vw solid #12267E;
+          border-radius: 1vw;
+          text-align: left;
+          padding: 1vw 1.5vw;
+          height: 100%;
+          margin-bottom: 2vw;
+        }
+
+        .buy_title {
+          font-size: 3vw;
+          margin-bottom: -1vw;
+          line-height: 1.5;
+          margin: 1vw 0;
+        }
+
+        .buy_text {
+          color: #000;
+          font-family: "Baloo Tammudu 2", system-ui;
+          font-weight: bold;
+          font-size: 2vw;
+          line-height: 1;
+          margin-bottom: 2vw;
+        }
+
+        .line {
+          height: 2px;
+          width: 100%;
+          background-color: #12267E;
+          margin-top: 5vw;
+          margin-bottom: 7vw;
+        }
+
+        /* Tokenomics */
+        .token_text {
+          font-size: 3vw;
+          font-weight: bold;
+        }
+
+        .token {
+          text-align: center;
+          width: auto;
+          margin: 0 auto;
+          max-width: 60%;
+          margin-bottom: 5vw;
+        }
+
+        .btn_wrapper {
+          display: flex;
+          gap: 10px;
+          justify-content: center;
+        }
+
+        .btn {
+          background-color: #ccc;
+          color: #000;
+          font-weight: bold;
+          padding: 0.3vw 1vw;
+          border: none;
+          border-radius: 25px;
+          font-size: 1.5vw;
+          cursor: pointer;
+          transition: background-color 0.3s, transform 0.3s;
+          -webkit-tap-highlight-color: transparent;
+          touch-action: manipulation;
+        }
+
+        .btn:hover {
+          background-color: #999;
+          transform: scale(1.05);
+        }
+
+        .btn:active {
+          background-color: #666;
+        }
+
+        .info_block {
+          background-color: #fff;
+          border: 0.3vw solid #12267E;
+          border-radius: 1vw;
+          text-align: left;
+          padding: 1vw 1.5vw;
+          width: 38vw;
+          margin: 0 2vw 2vw 0;
+        }
+
+        .token_title {
+          color: #000;
+          font-weight: bold;
+          font-size: 3vw;
+          line-height: 1.2;
+        }
+
+        .token_block_text {
+          line-height: 1.2;
+          font-size: 2vw;
+        }
+
+        .second {
+          margin-right: 0;
+        }
+
+        .third {
+          margin-right: 0;
+          margin-left: 0;
+        }
+
+        .token_blok_block {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          text-align: center;
+          margin: auto;
+          flex-wrap: wrap;
+        }
+
+        .tokenimics {
+          margin-bottom: 5vw;
+        }
+
+        /* Controls */
+        .controls {
+          position: fixed;
+          top: 20px;
+          right: 20px;
+          background: rgba(255, 255, 255, 0.1);
+          backdrop-filter: blur(10px);
+          border-radius: 10px;
+          padding: 15px;
+          z-index: 1000;
+        }
+
+        .controls button {
+          background: rgba(30, 144, 255, 0.8);
+          color: white;
+          border: none;
+          padding: 8px 15px;
+          margin: 5px;
+          border-radius: 5px;
+          cursor: pointer;
+          font-size: 12px;
+          transition: background 0.3s;
+        }
+
+        .controls button:hover {
+          background: rgba(30, 144, 255, 1);
+        }
+
+        .loading {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          color: #00FFFF;
+          font-size: 18px;
+          text-align: center;
+        }
+
+        /* Media Queries - упрощенные для примера */
+        @media (max-width: 768px) {
+          .container {
+            padding: 0 5vw !important;
+          }
+          
+          .crystal-container {
+            width: 40vw !important;
+            height: 40vw !important;
+            margin: 10vw auto 0 auto !important;
+          }
+          
+          .title {
+            font-size: 15vw !important;
+          }
+          
+          .saphir_text {
+            font-size: 6vw !important;
+            margin-top: -5vw !important;
+          }
+          
+          .controls {
+            position: relative;
+            top: auto;
+            right: auto;
+            margin: 20px auto;
+            width: fit-content;
+          }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="saphit_title">
+            <h1 class="title text-with-outline">SAPHIR</h1>
+        </div>
+
+        <!-- 3D Crystal Container -->
+        <div class="crystal-container">
+            <canvas id="crystal-canvas"></canvas>
+            <div class="loading" id="loading">Загрузка кристалла...</div>
+        </div>
+
+        <p class="saphir_text gradient-text">3D Кристалл Сапфира</p>
+
+        <!-- Social Buttons -->
+        <div class="social-buttons">
+            <a href="#" class="social-btn">
+                <svg class="social-icon" viewBox="0 0 24 24">
+                    <path d="M22.46 6c-.77.35-1.6.58-2.46.69.88-.53 1.56-1.37 1.88-2.38-.83.5-1.75.85-2.72 1.05C18.37 4.5 17.26 4 16 4c-2.35 0-4.27 1.92-4.27 4.29 0 .34.04.67.11.98C8.28 9.09 5.11 7.38 3 4.79c-.37.63-.58 1.37-.58 2.15 0 1.49.75 2.81 1.91 3.56-.71 0-1.37-.2-1.95-.5v.03c0 2.08 1.48 3.82 3.44 4.21a4.22 4.22 0 0 1-1.93.07 4.28 4.28 0 0 0 4 2.98 8.521 8.521 0 0 1-5.33 1.84c-.34 0-.68-.02-1.02-.06C3.44 20.29 5.7 21 8.12 21 16 21 20.33 14.46 20.33 8.79c0-.19 0-.37-.01-.56.84-.6 1.56-1.36 2.14-2.23z"/>
+                </svg>
+            </a>
+            <a href="#" class="social-btn">
+                <svg class="social-icon" viewBox="0 0 24 24">
+                    <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419-.0189 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
+                </svg>
+            </a>
+            <a href="#" class="social-btn">
+                <svg class="social-icon" viewBox="0 0 24 24">
+                    <path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.174-.105-.949-.199-2.403.041-3.439.219-.937 1.404-5.219 1.404-5.219s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.1.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.402.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.357-.629-2.746-1.378l-.747 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.624 0 11.99-5.367 11.99-11.988C24.007 5.367 18.641.001 12.017.001z"/>
+                </svg>
+            </a>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button onclick="toggleRotation()">⏯ Вращение</button>
+            <button onclick="resetCamera()">🔄 Сбросить</button>
+            <button onclick="toggleWireframe()">🔲 Каркас</button>
+        </div>
+
+        <!-- Scrolling Text -->
+        <div class="scrolling-text">
+            <p>SAPHIR • КРИСТАЛЛ • КРИПТОВАЛЮТА • БУДУЩЕЕ • SAPHIR • КРИСТАЛЛ • КРИПТОВАЛЮТА • БУДУЩЕЕ • </p>
+        </div>
+
+        <!-- Buy Section -->
+        <div class="buy_block">
+            <h2 class="buy_title gradient-text">КАК КУПИТЬ SAPHIR</h2>
+            <p class="buy_text">
+                1. Скачайте кошелек Phantom или используйте другой совместимый кошелек<br>
+                2. Купите SOL на бирже и переведите в кошелек<br>
+                3. Подключитесь к DEX и обменяйте SOL на SAPHIR<br>
+                4. Добавьте токен в кошелек для отслеживания
+            </p>
+        </div>
+
+        <div class="line"></div>
+
+        <!-- Tokenomics -->
+        <div class="tokenimics">
+            <div class="token">
+                <p class="token_text text-with-outline">TOKENOMICS</p>
+                <div class="btn_wrapper">
+                    <button class="btn">Контракт</button>
+                    <button class="btn">График</button>
+                </div>
+            </div>
+
+            <div class="token_blok_block">
+                <div class="info_block">
+                    <h3 class="token_title gradient-text">Общий выпуск</h3>
+                    <p class="token_block_text">1,000,000,000 SAPHIR</p>
+                </div>
+
+                <div class="info_block second">
+                    <h3 class="token_title gradient-text">Ликвидность</h3>
+                    <p class="token_block_text">Заблокирована на 1 год</p>
+                </div>
+
+                <div class="info_block third">
+                    <h3 class="token_title gradient-text">Распределение</h3>
+                    <p class="token_block_text">90% - публичная продажа<br>10% - команда и маркетинг</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/FBXLoader.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        // 3D Scene Setup
+        let scene, camera, renderer, crystal, mixer;
+        let isRotating = true;
+        let isWireframe = false;
+        const canvas = document.getElementById('crystal-canvas');
+        const loading = document.getElementById('loading');
+
+        function init() {
+            // Scene
+            scene = new THREE.Scene();
+
+            // Camera
+            camera = new THREE.PerspectiveCamera(75, 1, 0.1, 1000);
+            camera.position.set(0, 0, 5);
+
+            // Renderer
+            renderer = new THREE.WebGLRenderer({ 
+                canvas: canvas, 
+                alpha: true, 
+                antialias: true 
+            });
+            renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+            renderer.setClearColor(0x000000, 0);
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0x00ffff, 0.6);
+            scene.add(ambientLight);
+
+            const directionalLight = new THREE.DirectionalLight(0x00ffff, 1);
+            directionalLight.position.set(5, 5, 5);
+            directionalLight.castShadow = true;
+            scene.add(directionalLight);
+
+            const pointLight1 = new THREE.PointLight(0x0099ff, 0.8, 100);
+            pointLight1.position.set(10, 10, 10);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0x00ffff, 0.6, 100);
+            pointLight2.position.set(-10, -10, 5);
+            scene.add(pointLight2);
+
+            // Controls
+            const controls = new THREE.OrbitControls(camera, renderer.domElement);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.05;
+            controls.enableZoom = true;
+            controls.autoRotate = false;
+
+            // Load FBX Model
+            loadCrystal();
+
+            // Start animation
+            animate();
+
+            // Handle resize
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function loadCrystal() {
+            const loader = new THREE.FBXLoader();
+            
+            // Try to load the FBX file
+            loader.load(
+                './base.fbx', // Путь к вашему FBX файлу
+                function (object) {
+                    crystal = object;
+                    
+                    // Scale and position the model
+                    crystal.scale.setScalar(0.02);
+                    crystal.position.set(0, 0, 0);
+                    
+                    // Add materials with crystal-like properties
+                    crystal.traverse(function (child) {
+                        if (child.isMesh) {
+                            child.material = new THREE.MeshPhysicalMaterial({
+                                color: 0x00aaff,
+                                transparent: true,
+                                opacity: 0.8,
+                                roughness: 0.1,
+                                metalness: 0.1,
+                                clearcoat: 1.0,
+                                clearcoatRoughness: 0.1,
+                                envMapIntensity: 1.0,
+                                ior: 1.5,
+                                thickness: 0.1
+                            });
+                            child.castShadow = true;
+                            child.receiveShadow = true;
+                        }
+                    });
+
+                    scene.add(crystal);
+                    loading.style.display = 'none';
+                    
+                    // Animation mixer for FBX animations (if any)
+                    if (object.animations.length > 0) {
+                        mixer = new THREE.AnimationMixer(object);
+                        const action = mixer.clipAction(object.animations[0]);
+                        action.play();
+                    }
+                },
+                function (progress) {
+                    const percent = (progress.loaded / progress.total * 100);
+                    loading.textContent = `Загрузка: ${Math.round(percent)}%`;
+                },
+                function (error) {
+                    console.log('Ошибка загрузки FBX:', error);
+                    loading.textContent = 'Ошибка загрузки. Создаём базовый кристалл...';
+                    createFallbackCrystal();
+                }
+            );
+        }
+
+        function createFallbackCrystal() {
+            // Create a fallback crystal if FBX loading fails
+            const geometry = new THREE.OctahedronGeometry(2, 2);
+            const material = new THREE.MeshPhysicalMaterial({
+                color: 0x00aaff,
+                transparent: true,
+                opacity: 0.8,
+                roughness: 0.1,
+                metalness: 0.1,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.1,
+                envMapIntensity: 1.0,
+                ior: 1.5,
+                thickness: 0.1
+            });
+
+            crystal = new THREE.Mesh(geometry, material);
+            crystal.castShadow = true;
+            crystal.receiveShadow = true;
+            scene.add(crystal);
+            loading.style.display = 'none';
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (crystal && isRotating) {
+                crystal.rotation.y += 0.005;
+                crystal.rotation.x += 0.002;
+            }
+
+            if (mixer) {
+                mixer.update(0.01);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        function onWindowResize() {
+            const container = crystal.parentElement;
+            camera.aspect = 1;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        // Control functions
+        function toggleRotation() {
+            isRotating = !isRotating;
+        }
+
+        function resetCamera() {
+            camera.position.set(0, 0, 5);
+            camera.lookAt(0, 0, 0);
+        }
+
+        function toggleWireframe() {
+            if (crystal) {
+                isWireframe = !isWireframe;
+                crystal.traverse(function (child) {
+                    if (child.isMesh) {
+                        child.material.wireframe = isWireframe;
+                    }
+                });
+            }
+        }
+
+        // Initialize the scene
+        init();
+    </script>
+</body>
+</html>
